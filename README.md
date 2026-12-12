@@ -13,3 +13,5 @@ Then on second tool i used BeautifulSoup to extract and removed script, footer, 
 agents.py
 initialized llm
 and called both tools using create_agent. create_agent() is a function provided by LangChain that creates an AI agent capable of reasoning, selecting tools, executing them, and using their results to answer a query.
+
+Writer_promp and all use | lcel to connect all.
