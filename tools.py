@@ -6,7 +6,19 @@ import os
 from bs4 import BeautifulSoup
 from rich import print
 load_dotenv()
-tavily = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
+import streamlit as st
+import os
+
+
+tavily_api_key = st.secrets.get(
+    "TAVILY_API_KEY",
+    os.getenv("TAVILY_API_KEY")
+)
+
+if not tavily_api_key:
+    raise ValueError("TAVILY_API_KEY is missing")
+
+tavily = TavilyClient(api_key=tavily_api_key)
 
 @tool
 def web_search(query:str) -> str:
