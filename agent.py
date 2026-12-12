@@ -1,38 +1,42 @@
+
 from langchain.agents import create_agent
 from tools import web_search, scrape_url
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-from langchain_mistralai import ChatMistralAI 
-import os
+from langchain_groq import ChatGroq
 from dotenv import load_dotenv
-from langchain.agents import create_agent
+import os
 
 load_dotenv()
 
-#model setup
-llm = ChatMistralAI(
-    model="mistral-small-4-0",
+# Model setup
+llm = ChatGroq(
+    model="openai/gpt-oss-20b",
     temperature=0,
-    api_key=os.getenv("MISTRAL_API_KEY")
+    api_key=os.getenv("GROQ_API_KEY")
 )
 
-#1st agent
+# Search Agent
 def built_search_agent():
     return create_agent(
         model=llm,
         tools=[web_search],
+        system_prompt="""
+        You are a research search agent.
+        You MUST use the web_search tool to search for the user's topic.
+        Return the search results with titles, URLs and snippets.
+        """
     )
 
-#2nd agent
+# Reader Agent
 def built_reader_agent():
     return create_agent(
         model=llm,
         tools=[scrape_url],
+        system_prompt="You are a research reader agent. Identify a relevant URL from the supplied search results and use scrape_url to read it. Summarize the extracted content."
     )
 
-
-
-#writer chain 
+# Writer Chain
 writer_prompt = ChatPromptTemplate.from_messages([
     ("system", "You are an expert research writer. Write clear, structured and insightful reports."),
     ("human", """Write a detailed research report on the topic below.
@@ -53,10 +57,9 @@ Be detailed, factual and professional."""),
 
 writer_chain = writer_prompt | llm | StrOutputParser()
 
-#critic_chain 
-
+# Critic Chain
 critic_prompt = ChatPromptTemplate.from_messages([
-     ("system", "You are a sharp and constructive research critic. Be honest and specific."),
+    ("system", "You are a sharp and constructive research critic. Be honest and specific."),
     ("human", """Review the research report below and evaluate it strictly.
 
 Report:
