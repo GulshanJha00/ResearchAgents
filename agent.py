@@ -33,7 +33,7 @@ def built_reader_agent():
     return create_agent(
         model=llm,
         tools=[scrape_url],
-        system_prompt="You are a research reader agent. Identify a relevant URL from the supplied search results and use scrape_url to read it. Summarize the extracted content."
+        system_prompt="You are a research reader agent. Identify a relevant URL from the supplied search results and use scrape_url to read it. Summarize the extracted content. You MUST use scrape_url tool for scrapping"
     )
 
 # Writer Chain
